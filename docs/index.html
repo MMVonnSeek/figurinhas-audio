@@ -62,7 +62,7 @@ const form = $('form'), video = $('video'), tela = $('tela'), ctx = tela.getCont
 const f = form.elements
 
 const raiz = document.documentElement
-const rotulo = () => { $('tema').textContent = raiz.dataset.tema === 'escuro' ? 'Claro' : 'Escuro' }
+const rotulo = () => { $('tema').textContent = raiz.dataset.tema === 'escuro' ? 'Tema Claro' : 'Tema Escuro' }
 $('tema').onclick = () => {
   raiz.dataset.tema = raiz.dataset.tema === 'escuro' ? 'claro' : 'escuro'
   try { localStorage.setItem('tema', raiz.dataset.tema) } catch {}

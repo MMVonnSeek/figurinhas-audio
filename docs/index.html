@@ -5,17 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Figurinhas com áudio</title>
 <style>
-  body{font-family:system-ui,sans-serif;background:#0b141a;color:#e9edef;max-width:420px;margin:0 auto;padding:16px}
+  :root{--fundo:#f7f9fa;--texto:#111b21;--borda:#c9d1d6;color-scheme:light}
+  :root[data-tema=escuro]{--fundo:#0b141a;--texto:#e9edef;--borda:#33434d;color-scheme:dark}
+  body{font-family:system-ui,sans-serif;background:var(--fundo);color:var(--texto);max-width:420px;margin:0 auto;padding:16px}
+  #tema{width:auto;margin:0 0 0 auto;padding:8px 14px;background:transparent;color:var(--texto);border:1px solid var(--borda);font-size:.9rem}
   label{display:block;margin-top:14px}
   input[type=range],input[type=file]{width:100%}
   canvas{width:100%;aspect-ratio:1;background:#000;border-radius:12px;margin-top:12px}
   button,.botao{display:block;box-sizing:border-box;width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;
-    background:#00a884;color:#fff;font-size:1rem;text-align:center;text-decoration:none}
+    background:#008069;color:#fff;font-size:1rem;text-align:center;text-decoration:none}
   button:disabled{opacity:.5}
   [hidden]{display:none}
 </style>
+<script>
+  // aplica o tema antes de desenhar a página, para não piscar
+  let tema
+  try { tema = localStorage.getItem('tema') } catch {}
+  document.documentElement.dataset.tema = tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro')
+</script>
 </head>
 <body>
+<button type="button" id="tema"></button>
 <h1>Figurinhas com áudio</h1>
 <form id="form">
   <label>1. Vídeo (até 50 MB)<input type="file" name="video" accept="video/*" required></label>
@@ -50,6 +60,15 @@
 const $ = (id) => document.getElementById(id)
 const form = $('form'), video = $('video'), tela = $('tela'), ctx = tela.getContext('2d')
 const f = form.elements
+
+const raiz = document.documentElement
+const rotulo = () => { $('tema').textContent = raiz.dataset.tema === 'escuro' ? '☀️ Modo claro' : '🌙 Modo escuro' }
+$('tema').onclick = () => {
+  raiz.dataset.tema = raiz.dataset.tema === 'escuro' ? 'claro' : 'escuro'
+  try { localStorage.setItem('tema', raiz.dataset.tema) } catch {}
+  rotulo()
+}
+rotulo()
 
 f.video.onchange = () => {
   const arq = f.video.files[0]

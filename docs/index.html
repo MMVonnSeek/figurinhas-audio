@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figurinhas com áudio</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b141a;color:#e9edef;max-width:420px;margin:0 auto;padding:16px}
+  label{display:block;margin-top:14px}
+  input[type=range],input[type=file]{width:100%}
+  canvas{width:100%;aspect-ratio:1;background:#000;border-radius:12px;margin-top:12px}
+  button,.botao{display:block;box-sizing:border-box;width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;
+    background:#00a884;color:#fff;font-size:1rem;text-align:center;text-decoration:none}
+  button:disabled{opacity:.5}
+  [hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>Figurinhas com áudio</h1>
+<form id="form">
+  <label>1. Vídeo (até 50 MB)<input type="file" name="video" accept="video/*" required></label>
+  <video id="video" muted playsinline loop hidden></video>
+  <canvas id="tela" width="512" height="512"></canvas>
+
+  <label>2. Começar em <b id="vInicio">0</b> s<input type="range" name="inicio" min="0" max="0" step="0.1" value="0"></label>
+  <label>Duração: <b id="vDuracao">5</b> s<input type="range" name="duracao" min="1" max="20" step="1" value="5"></label>
+
+  <label>3. Zoom<input type="range" name="zoom" min="1" max="3" step="0.05" value="1"></label>
+  <label>Posição horizontal<input type="range" name="x" min="0" max="1" step="0.01" value="0.5"></label>
+  <label>Posição vertical<input type="range" name="y" min="0" max="1" step="0.01" value="0.5"></label>
+
+  <label>4. Outro áudio (opcional; vazio usa o do vídeo)<input type="file" name="audio" accept="audio/*"></label>
+  <button id="criar">Criar figurinha</button>
+</form>
+<p id="status" role="status"></p>
+<div id="final" hidden>
+  <a class="botao" id="zap" target="_blank" rel="noopener">Receber no WhatsApp (envie a mensagem)</a>
+  <a class="botao" id="canal" target="_blank" rel="noopener">Seguir o canal</a>
+</div>
+<script src="config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id)
+const form = $('form'), video = $('video'), tela = $('tela'), ctx = tela.getContext('2d')
+const f = form.elements
+
+f.video.onchange = () => {
+  const arq = f.video.files[0]
+  if (!arq) return
+  URL.revokeObjectURL(video.src)
+  video.src = URL.createObjectURL(arq)
+  video.onloadedmetadata = () => {
+    f.inicio.max = Math.max(0, video.duration - 1)
+    f.inicio.value = 0
+    video.play()
+  }
+}
+
+function desenhar() {
+  const inicio = +f.inicio.value, fim = inicio + +f.duracao.value
+  $('vInicio').textContent = inicio.toFixed(1)
+  $('vDuracao').textContent = f.duracao.value
+  if (video.videoWidth) {
+    if (video.currentTime < inicio - 0.3 || video.currentTime > fim) video.currentTime = inicio
+    const lado = Math.min(video.videoWidth, video.videoHeight) / +f.zoom.value
+    ctx.drawImage(video, (video.videoWidth - lado) * f.x.value, (video.videoHeight - lado) * f.y.value,
+      lado, lado, 0, 0, 512, 512)
+  }
+  requestAnimationFrame(desenhar)
+}
+desenhar()
+
+form.onsubmit = async (e) => {
+  e.preventDefault()
+  $('criar').disabled = true
+  $('final').hidden = true
+  $('status').textContent = 'Criando... pode levar até 1 minuto.'
+  try {
+    const dados = new FormData(form)
+    if (!f.audio.files[0]) dados.delete('audio')
+    const r = await fetch(API + '/figurinha', { method: 'POST', body: dados })
+    const j = await r.json()
+    if (!r.ok) throw new Error(j.erro)
+    if (!j.numero) throw new Error('O WhatsApp do servidor está desconectado.')
+    $('zap').href = `https://wa.me/${j.numero}?text=${j.codigo}`
+    $('canal').href = j.canal
+    $('final').hidden = false
+    $('status').textContent = 'Pronta! Toque abaixo e envie a mensagem. Vale por 30 minutos.'
+  } catch (erro) {
+    $('status').textContent = erro instanceof TypeError ? 'Servidor fora do ar.' : erro.message
+  }
+  $('criar').disabled = false
+}
+</script>
+</body>
+</html>

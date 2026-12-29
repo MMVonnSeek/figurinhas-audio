@@ -1,0 +1,25 @@
+{
+  "name": "servidor",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "baileys": "^7.3.1",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "pino": "^10.4.0",
+    "qrcode-terminal": "^0.12.0",
+    "wa-sticker-formatter": "file:vendor/wa-sticker-formatter-5.1.0.tgz"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  }
+}

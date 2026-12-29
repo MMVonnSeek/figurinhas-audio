@@ -34,8 +34,16 @@
 </form>
 <p id="status" role="status"></p>
 <div id="final" hidden>
-  <a class="botao" id="zap" target="_blank" rel="noopener">Receber no WhatsApp (envie a mensagem)</a>
-  <a class="botao" id="canal" target="_blank" rel="noopener">Seguir o canal</a>
+  <h2>Falta 1 passo para receber</h2>
+  <ol>
+    <li>Toque no botão verde abaixo. O WhatsApp vai abrir com um código já escrito.</li>
+    <li><b>Não apague nem mude o código.</b> Só toque em <b>Enviar</b>.</li>
+    <li>Aguarde: a figurinha chega nessa mesma conversa.</li>
+    <li>Toque na figurinha para favoritar, ou encaminhe para quem quiser.</li>
+  </ol>
+  <p><b>Por que enviar um código?</b> O site não pede o seu número de telefone. É a sua mensagem que mostra
+  para onde mandar, e o código indica qual figurinha é a sua. Assim ninguém recebe mensagem sem ter pedido.</p>
+  <a class="botao" id="zap" target="_blank" rel="noopener">Receber no WhatsApp</a>
 </div>
 <script src="config.js"></script>
 <script>
@@ -82,9 +90,8 @@ form.onsubmit = async (e) => {
     if (!r.ok) throw new Error(j.erro)
     if (!j.numero) throw new Error('O WhatsApp do servidor está desconectado.')
     $('zap').href = `https://wa.me/${j.numero}?text=${j.codigo}`
-    $('canal').href = j.canal
     $('final').hidden = false
-    $('status').textContent = 'Pronta! Toque abaixo e envie a mensagem. Vale por 30 minutos.'
+    $('status').textContent = 'Figurinha pronta! O código vale por 30 minutos.'
   } catch (erro) {
     $('status').textContent = erro instanceof TypeError ? 'Servidor fora do ar.' : erro.message
   }

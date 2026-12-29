@@ -90,7 +90,7 @@ app.post('/figurinha', limitar, upload.fields([{ name: 'video' }, { name: 'audio
     const codigo = 'FIG-' + randomBytes(4).toString('hex').toUpperCase()
     pedidos.set(codigo, figurinha)
     setTimeout(() => pedidos.delete(codigo), 30 * 60000)
-    res.json({ codigo, numero: sock?.user?.id.split(/[:@]/)[0], canal: config.CANAL })
+    res.json({ codigo, numero: sock?.user?.id.split(/[:@]/)[0] })
   } catch (e) {
     console.error(e.message)
     res.status(400).json({ erro: 'Não consegui converter. Tente outro vídeo ou um trecho diferente.' })
@@ -143,7 +143,7 @@ async function conectar() {
       pedidos.delete(codigo)
       try {
         await enviar(jid, figurinha)
-        await sock.sendMessage(jid, { text: `Sua figurinha! 🎉 Siga o canal: ${config.CANAL}` })
+        await sock.sendMessage(jid, { text: 'Sua figurinha! 🎉 Toque nela para adicionar aos favoritos ou encaminhe para quem quiser.' })
       } catch (e) {
         pedidos.set(codigo, figurinha)
         console.error('Falha ao enviar:', e.message)

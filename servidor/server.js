@@ -54,7 +54,10 @@ async function converter(video, audio, b) {
     const figurinha = new Sticker(saida, {
       pack: config.NOME_DO_PACOTE, type: StickerTypes.CROPPED, maxDuration: duracao,
     })
-    return await figurinha.toSoundSticker()
+    // vídeo sem áudio (e nenhum áudio enviado) vira figurinha animada comum
+    const { stdout } = await run('ffprobe', ['-v', 'error', '-select_streams', 'a',
+      '-show_entries', 'stream=index', '-of', 'csv=p=0', saida])
+    return stdout.trim() ? await figurinha.toSoundSticker() : await figurinha.toMessage()
   } finally {
     await rm(saida, { force: true })
   }
@@ -68,7 +71,7 @@ const upload = multer({ dest: TEMP, limits: { fileSize: 50 * 1024 * 1024, files:
 function limitar(req, res, next) {
   const ip = req.headers['cf-connecting-ip'] || req.ip
   const recentes = (usos.get(ip) || []).filter((t) => Date.now() - t < 600000)
-  if (recentes.length >= 5) return res.status(429).json({ erro: 'Muitas figurinhas. Tente em 10 minutos.' })
+  if (recentes.length >= 30) return res.status(429).json({ erro: 'Muitas figurinhas. Tente em 10 minutos.' })
   if (naFila >= 5) return res.status(503).json({ erro: 'Servidor ocupado. Tente em 1 minuto.' })
   usos.set(ip, [...recentes, Date.now()])
   next()
@@ -90,7 +93,7 @@ app.post('/figurinha', limitar, upload.fields([{ name: 'video' }, { name: 'audio
     res.json({ codigo, numero: sock?.user?.id.split(/[:@]/)[0], canal: config.CANAL })
   } catch (e) {
     console.error(e.message)
-    res.status(400).json({ erro: 'Não consegui converter. Confira o vídeo e se há áudio.' })
+    res.status(400).json({ erro: 'Não consegui converter. Tente outro vídeo ou um trecho diferente.' })
   } finally {
     naFila--
     for (const f of [video, audio]) if (f) await rm(f, { force: true })
@@ -101,6 +104,7 @@ app.use((err, req, res, next) => res.status(400).json({ erro: 'Arquivo inválido
 
 // ---------- WhatsApp ----------
 async function enviar(jid, s) {
+  if (!s.audio) return sock.sendMessage(jid, s)
   const opcoes = { upload: sock.waUploadToServer }
   const { audioMessage } = await prepareWAMessageMedia(
     { audio: s.audio, mimetype: 'audio/ogg; codecs=opus', ptt: false, seconds: s.seconds }, opcoes)
@@ -131,7 +135,7 @@ async function conectar() {
     if (type !== 'notify') return
     for (const m of messages) {
       const jid = m.key.remoteJid
-      if (m.key.fromMe || !jid || jid.endsWith('@g.us')) continue
+      if (!jid || jid.endsWith('@g.us')) continue
       const texto = m.message?.conversation || m.message?.extendedTextMessage?.text || ''
       const codigo = texto.toUpperCase().match(/FIG-[0-9A-F]{8}/)?.[0]
       const figurinha = codigo && pedidos.get(codigo)

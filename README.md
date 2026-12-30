@@ -2,6 +2,8 @@
 
 # Figurinhas com áudio para WhatsApp
 
+![Demonstração](demo.gif)
+
 Você envia um vídeo pelo navegador, escolhe o trecho e o enquadramento, e recebe a figurinha no seu WhatsApp, com som.
 
 Site: https://mmvonnseek.github.io/figurinhas-audio/

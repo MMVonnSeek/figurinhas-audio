@@ -1,1 +1,1 @@
-const API = 'https://meat-entertaining-globe-moral.trycloudflare.com'
+const API = 'https://individuals-links-baseball-stages.trycloudflare.com'

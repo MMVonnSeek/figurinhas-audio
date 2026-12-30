@@ -71,7 +71,7 @@ const upload = multer({ dest: TEMP, limits: { fileSize: 50 * 1024 * 1024, files:
 function limitar(req, res, next) {
   const ip = req.headers['cf-connecting-ip'] || req.ip
   const recentes = (usos.get(ip) || []).filter((t) => Date.now() - t < 600000)
-  if (recentes.length >= 30) return res.status(429).json({ erro: 'Muitas figurinhas. Tente em 10 minutos.' })
+  if (recentes.length >= 5) return res.status(429).json({ erro: 'Muitas figurinhas. Tente em 10 minutos.' })
   if (naFila >= 5) return res.status(503).json({ erro: 'Servidor ocupado. Tente em 1 minuto.' })
   usos.set(ip, [...recentes, Date.now()])
   next()

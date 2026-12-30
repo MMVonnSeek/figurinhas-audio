@@ -97,13 +97,17 @@ Esse endereço muda sempre que o túnel reinicia. Para algo permanente, use um t
 
 Faça commit e push. Depois, em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/docs`.
 
+## Atalho para o dia a dia
+
+Depois da primeira configuração, rode `./iniciar.sh`. Ele abre o túnel, grava o endereço novo em `docs/config.js`, envia ao GitHub e liga o robô.
+
 ## Limites que deixei no código
 
 | O quê | Valor |
 |---|---|
 | Tamanho do upload | 50 MB por arquivo |
 | Duração | 1 a 20 segundos (padrão 5) |
-| Pedidos por IP | 30 a cada 10 minutos |
+| Pedidos por IP | 5 a cada 10 minutos |
 | Fila de conversão | até 5 pedidos, um por vez |
 | Validade do código | 30 minutos |
 

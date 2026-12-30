@@ -1,3 +1,5 @@
+![Figurinhas com áudio](MMVonnSeek.png)
+
 # Figurinhas com áudio para WhatsApp
 
 Você envia um vídeo pelo navegador, escolhe o trecho e o enquadramento, e recebe a figurinha no seu WhatsApp, com som.

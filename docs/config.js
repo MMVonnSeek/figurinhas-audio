@@ -1,1 +1,1 @@
-const API = 'https://pixels-devices-objective-transcripts.trycloudflare.com'
+const API = 'https://meat-entertaining-globe-moral.trycloudflare.com'
